@@ -83,6 +83,22 @@ func _test_level_checkpoint_placement() -> void:
 		_check(checkpoint.position == Vector2(95.0, 3187.0), "Extracting the checkpoint must preserve its level placement.")
 		var shape := checkpoint.get_node("CollisionShape2D") as CollisionShape2D
 		_check(shape.position == Vector2(-0.5, 0.0), "The checkpoint shape must retain its local offset.")
+
+	var west_checkpoint := level.get_node_or_null("Checkpoint2") as Checkpoint
+	_check(west_checkpoint != null, "The room behind the west door must have a checkpoint.")
+	if west_checkpoint != null:
+		_check(west_checkpoint.position == Vector2(-5376.0, 2563.0), "The west checkpoint must sit on the room's floor.")
+
+	var lever := level.get_node_or_null("Lever5")
+	var door := level.get_node_or_null("Door5") as DoorController
+	_check(lever != null and door != null, "The west lever and door must be level props, not respawned enemies.")
+	if lever != null and door != null:
+		_check(door.switch == lever.get_node("SwitchComponent"), "The west door must open with the west lever.")
+	var respawner := level.get_node("EnemyRespawner")
+	_check(
+		respawner.get_node_or_null("Lever") == null and respawner.get_node_or_null("Door") == null,
+		"Levers and doors must not live under the EnemyRespawner."
+	)
 	level.free()
 
 

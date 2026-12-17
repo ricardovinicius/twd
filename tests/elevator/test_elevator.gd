@@ -193,8 +193,7 @@ func _test_level_placement() -> void:
 		if elevator == null:
 			continue
 
-		# See 018_elevators.md: ElevatorC only has its bottom lever.
-		var expected_levers: int = {"A": 2, "B": 3, "C": 1}[key]
+		var expected_levers: int = {"A": 2, "B": 3, "C": 2}[key]
 
 		_check(elevator.switches.size() == expected_levers, "Elevator%s must have the levers listed in the spec." % key)
 		_check(key == "A" or elevator.start_at_top, "Elevator%s must start at its corridor so the corridor is not open by default." % key)
@@ -223,17 +222,24 @@ func _test_level_placement() -> void:
 	_check(opened, "The floor over shaft B must be open so the elevator reaches the corridor.")
 
 	var elevator_c := level.get_node("ElevatorC") as Elevator
-	_check(elevator_c.position == Vector2(2832, 2736) and elevator_c.travel == Vector2(0, -943.5), "ElevatorC must span its shaft from y 2736 to the corridor at 1792.5.")
+	_check(elevator_c.position == Vector2(2832, 6240) and elevator_c.travel == Vector2(0, -3487.5), "ElevatorC must span its shaft from the shaft floor at y 6240 up to the landing at 2752.5.")
 
-	var shaft_c_open := true
+	var shaft_c_cap_open := true
+	var corridor_over_c_sealed := true
 
 	for x in range(55, 63):
-		for y in range(37, 47):
+		for y in [57, 58]:
 			if tiles.get_cell_source_id(Vector2i(x, y)) != -1:
-				shaft_c_open = false
+				shaft_c_cap_open = false
 
-	_check(shaft_c_open, "The floor over shaft C must be open so the elevator reaches the corridor.")
-	_check(tiles.get_cell_source_id(Vector2i(54, 37)) != -1 and tiles.get_cell_source_id(Vector2i(63, 37)) != -1, "The corridor floor beside shaft C must remain.")
+		for y in range(37, 47):
+			if tiles.get_cell_source_id(Vector2i(x, y)) == -1:
+				corridor_over_c_sealed = false
+
+	_check(shaft_c_cap_open, "The floor at shaft C's top landing must be open so the elevator can descend.")
+	_check(corridor_over_c_sealed, "The long corridor must be sealed over shaft C, which the elevator no longer reaches.")
+	_check(tiles.get_cell_source_id(Vector2i(54, 57)) != -1 and tiles.get_cell_source_id(Vector2i(54, 130)) != -1, "Shaft C's landings beside the shaft must remain.")
+	_check(tiles.get_cell_source_id(Vector2i(58, 130)) != -1, "Shaft C must keep its floor under the bottom stop.")
 	_check(tiles.get_cell_source_id(Vector2i(-28, 21)) != -1 and tiles.get_cell_source_id(Vector2i(-19, 21)) != -1, "The shaft B walls beside the opening must remain.")
 
 	level.free()

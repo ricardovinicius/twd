@@ -25,13 +25,13 @@ Three vertical shafts in Level 01 are elevators. Each has a platform that travel
 | --- | --- | --- | --- | --- |
 | `ElevatorA` | 1872–2256 | 5376 (shaft floor, left exit) | 3328.5 (left exit) | `ElevatorALeverBottom` (1830, 5392.5), `ElevatorALeverTop` (1830, 3328.5) |
 | `ElevatorB` | −1296 to −912 | 3216 (shaft floor, right exit) | 1024.5 (upper corridor) | `ElevatorBLeverBottom` (−870, 3232.5), `ElevatorBLeverTop` (−1340, 1024.5), `ElevatorBLeverTopRight` (−868, 1024.5) |
-| `ElevatorC` | 2640–3024 | 2736 (shaft floor, left exit) | 1792.5 (long corridor) | `ElevatorCLeverBottom` (2598, 2752.5) only — no lever at the top stop |
+| `ElevatorC` | 2640–3024 | 6240 (bottom of the shaft, left exit) | 2752.5 (landing under the long corridor, left exit) | `ElevatorCLeverTop` (2598, 2752.5), `ElevatorCLeverBottom` (2598, 6240) |
 
 Landing floors collide 16.5 px below the drawn tile top, while the shaft floors collide at the tile top. Top stops are flush with the landing collision. At the bottom, `ElevatorABottomStep` / `ElevatorBBottomStep` are small invisible ramps over the 16.5 px step so the player walks into and out of the shaft.
 
-Shaft C was sealed by a 10-tile-deep block under the long corridor; its 80 tiles (`TileMapPrincipal1` cells x 55…62, y 37…46) were removed and `ElevatorCBottomStep` covers its bottom step. `BasicMob5` spawns on top of shaft C, so it rides the platform when the elevator moves.
+Shaft C runs from the landing at row 57 (y 2736 drawn, 2752.5 collision) down to the shaft floor at row 130. The floor tiles that capped the shaft at the top landing (`TileMapPrincipal1` cells x 55…62, y 57…58) are removed so the platform can descend; at rest at the top it is flush with the landing collision. At the bottom the platform rests at the drawn tile top (6240), flush with the two full tiles left of the shaft (cells x 53…54, y 130), so no step ramp is needed; the shaft floor under it collides 16.5 px lower. The elevator does not reach the long corridor: its 10-tile-deep block over the shaft (cells x 55…62, y 37…46) is in place, so the corridor is continuous and `BasicMob5` patrols on solid floor above the shaft.
 
-`ElevatorB` and `ElevatorC` start at the top so their corridors are continuous by default, and the corridor has a lever on each side of the shaft. Switches are locked while an elevator travels, so a lever pushed mid-trip springs back instead of showing a request that would be ignored.
+`ElevatorB` and `ElevatorC` start at the top, so shaft B's corridor is continuous by default and shaft C's top landing has its platform waiting. Shaft B's upper corridor has a lever on each side of the shaft. Switches are locked while an elevator travels, so a lever pushed mid-trip springs back instead of showing a request that would be ignored.
 
 Shaft B was capped by the upper corridor's floor. The 16 floor tiles over the shaft (`TileMapPrincipal1` cells x −27…−20, y 21–22) were removed so the platform reaches the corridor; while the elevator is below, that opening is a drop into the shaft. The striped tiles inside both shafts are decorative and have no collision.
 
@@ -45,7 +45,7 @@ Shaft B was capped by the upper corridor's floor. The 16 floor tiles over the sh
 - `top_floor_offset` (−16.5) and `bottom_floor_offset` (0) align the art with the drawn floor at each stop; the offset blends between them during a trip.
 - Cables are visible only while the elevator travels.
 - Elevator nodes come before `Player` in Level 01, so the player and enemies are drawn in front of the platform.
-- Shaft C's cap (`TileMapPrincipal1` cells x 55…62, y 37…44) is removed again so the platform reaches the long corridor.
+- Elevator C's cables anchor 496.5 px above its top stop, at the underside of the block that seals the shaft from the long corridor.
 
 # Implementation Details
 

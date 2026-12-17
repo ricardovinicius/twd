@@ -30,9 +30,7 @@ const TOGGLE_ACTION := &"Select"
 @export var hint_text: String = "Tab: close"
 
 var _is_open: bool = false
-var _map_texture: ImageTexture
-## World area covered by the map texture (one texture pixel per tile).
-var _world_bounds: Rect2 = Rect2()
+var _projection: MapProjection
 
 
 func _ready() -> void:
@@ -77,8 +75,8 @@ func open() -> void:
 	if _is_open:
 		return
 
-	if _map_texture == null:
-		_build_map_texture()
+	if _projection == null:
+		_build_projection()
 
 	_is_open = true
 	visible = true
@@ -103,19 +101,17 @@ func close() -> void:
 
 
 func get_map_texture() -> Texture2D:
-	return _map_texture
+	return _projection.texture if _projection != null else null
 
 
 ## Converts a world position into this control's local coordinates on the map.
 func world_to_map(world_position: Vector2) -> Vector2:
 	var map_rect := _get_map_rect()
 
-	if _world_bounds.size == Vector2.ZERO:
+	if _projection == null:
 		return map_rect.get_center()
 
-	var normalized := (world_position - _world_bounds.position) / _world_bounds.size
-
-	return map_rect.position + normalized * map_rect.size
+	return _projection.world_to_map(world_position, map_rect)
 
 
 func _restore_move_speed() -> void:
@@ -127,10 +123,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), background_color)
 	_draw_labels()
 
-	if _map_texture == null:
+	if _projection == null:
 		return
 
-	draw_texture_rect(_map_texture, _get_map_rect(), false, wall_color)
+	draw_texture_rect(_projection.texture, _get_map_rect(), false, wall_color)
 
 	if player != null:
 		_draw_player_marker()
@@ -170,56 +166,17 @@ func _draw_player_marker() -> void:
 
 
 func _get_map_rect() -> Rect2:
-	var available := size - Vector2.ONE * screen_margin * 2.0
+	var available := Rect2(Vector2.ONE * screen_margin, size - Vector2.ONE * screen_margin * 2.0)
 
-	if _map_texture == null or available.x <= 0.0 or available.y <= 0.0:
+	if _projection == null:
 		return Rect2(size * 0.5, Vector2.ZERO)
 
-	var texture_size := Vector2(_map_texture.get_size())
-	var scale_factor := minf(available.x / texture_size.x, available.y / texture_size.y)
-	var drawn_size := texture_size * scale_factor
-
-	return Rect2((size - drawn_size) * 0.5, drawn_size)
+	return _projection.fit_rect(available)
 
 
-## Bakes the level's tiles into a small texture: one white pixel per tile,
-## tinted with wall_color when drawn.
-func _build_map_texture() -> void:
-	var wall_rects := _collect_wall_rects()
+## Bakes the level's tiles into a small texture, tinted with wall_color when drawn.
+func _build_projection() -> void:
+	_projection = MapProjection.bake(tile_layers)
 
-	if wall_rects.is_empty():
+	if _projection == null:
 		push_warning("MapOverlay: The assigned tile layers have no tiles; the map is empty.")
-		return
-
-	var tile_world_size := wall_rects[0].size
-	var bounds := wall_rects[0]
-
-	for rect in wall_rects:
-		bounds = bounds.merge(rect)
-
-	var image_size := Vector2i((bounds.size / tile_world_size).ceil())
-	var image := Image.create_empty(image_size.x, image_size.y, false, Image.FORMAT_RGBA8)
-
-	for rect in wall_rects:
-		var pixel_position := Vector2i(((rect.position - bounds.position) / tile_world_size).round())
-		var pixel_size := Vector2i((rect.size / tile_world_size).ceil()).max(Vector2i.ONE)
-		image.fill_rect(Rect2i(pixel_position, pixel_size), Color.WHITE)
-
-	_world_bounds = Rect2(bounds.position, Vector2(image_size) * tile_world_size)
-	_map_texture = ImageTexture.create_from_image(image)
-
-
-func _collect_wall_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = []
-
-	for layer in tile_layers:
-		if layer == null or layer.tile_set == null:
-			continue
-
-		var tile_size := Vector2(layer.tile_set.tile_size) * layer.global_scale.abs()
-
-		for cell in layer.get_used_cells():
-			var center := layer.to_global(layer.map_to_local(cell))
-			rects.append(Rect2(center - tile_size * 0.5, tile_size))
-
-	return rects

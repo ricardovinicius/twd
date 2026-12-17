@@ -1,6 +1,6 @@
 # Feature Overview
 
-Stardust pickups (`currency/pickup/CoinPickup.tscn`) have a little gravity. A pickup in the air falls until it lands on world collision (physics layer 1) and stays there. This includes the pickups that `StardustDropOnDeath` drops when an enemy dies (see [011](011_enemy_stardust_drop.md)), so drops no longer float at the enemy's centre. Attraction toward the player and player-only collection keep working.
+Stardust pickups (`currency/pickup/CoinPickup.tscn`) have a little gravity. A pickup in the air falls until it lands on world collision (physics layer 1) or a one-way platform (layer 2) and stays there. This includes the pickups that `StardustDropOnDeath` drops when an enemy dies (see [011](011_enemy_stardust_drop.md)), so drops no longer float at the enemy's centre. Attraction toward the player and player-only collection keep working.
 
 ## Goals
 
@@ -11,7 +11,7 @@ Stardust pickups (`currency/pickup/CoinPickup.tscn`) have a little gravity. A pi
 ## Non-Goals
 
 - Bouncing, rolling, sliding on slopes, or horizontal scatter velocity.
-- Landing on one-way platforms (layer 2) or on props, enemies, or the player.
+- Landing on props, enemies, or the player.
 - Turning the pickup into a physics body.
 - Despawn timers for pickups that fall into a pit.
 
@@ -20,7 +20,7 @@ Stardust pickups (`currency/pickup/CoinPickup.tscn`) have a little gravity. A pi
 ## Falling
 
 - A pickup that is not being attracted falls with `gravity` (default `900` px/s²), capped at `max_fall_speed` (default `600` px/s).
-- Every physics tick a ray from the pickup's origin, `rest_height + step` long, looks for the floor on `floor_mask` (default layer 1, World). Areas are ignored.
+- Every physics tick a ray from the pickup's origin, `rest_height + step` long, looks for the floor on `floor_mask`. `CoinPickup.tscn` sets it to layers 1 (World) and 2 (One-way Platforms); the component default is layer 1. Areas are ignored. The ray only points down, so one-way platforms catch pickups falling onto them from above.
 - On a hit, the pickup is placed `rest_height` (default `12` px, half of the 24 px sprite) above the hit point, stops, and emits `landed` once.
 - A pickup whose origin starts inside world collision stays where it is and stops; it is never pushed through or out of the floor.
 - A pickup that falls `max_fall_distance` (default `4000` px) without finding a floor stops in place, so pickups over a pit do not process forever.
@@ -93,7 +93,8 @@ func is_resting() -> bool
 
 `tests/stardust_gravity/`:
 
-- The scene composes the fall component on layer 1 with positive gravity.
+- The scene composes the fall component on layers 1 and 2 with positive gravity.
+- A pickup lands on top of a one-way platform instead of falling through it.
 - A pickup above a layer-1 floor falls and rests `rest_height` above it, stays there, and emits `landed` once.
 - A pickup falls through a body on a non-world layer.
 - A pickup that starts inside the floor does not move.

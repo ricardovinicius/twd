@@ -89,6 +89,7 @@ shape = SubResource("CircleShape2D_qg34q")
 [node name="Fall" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("3_fall")
 body = NodePath("..")
+floor_mask = 3
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
 [connection signal="body_entered" from="AttractionArea" to="." method="_on_attraction_area_body_entered"]

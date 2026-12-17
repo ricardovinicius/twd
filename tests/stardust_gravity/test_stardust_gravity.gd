@@ -3,6 +3,7 @@ extends SceneTree
 const PICKUP_SCENE := "res://currency/pickup/CoinPickup.tscn"
 const SKELETON_SCENE := "res://entities/enemies/basic_skeleton/BasicSkeleton.tscn"
 const WORLD_LAYER := 1
+const ONE_WAY_LAYER := 2
 const ENTITY_LAYER := 3
 const FLOOR_TOP := 400.0
 const MAX_FALL_TICKS := 180
@@ -22,6 +23,7 @@ func _run() -> void:
 	await _test_scene_composition()
 	await _test_pickup_falls_and_rests_on_floor()
 	await _test_pickup_ignores_non_world_layers()
+	await _test_pickup_lands_on_one_way_platform()
 	await _test_pickup_inside_floor_stays_put()
 	await _test_attraction_suspends_and_resumes_fall()
 	await _test_falling_pickup_is_collected_by_player()
@@ -43,7 +45,7 @@ func _test_scene_composition() -> void:
 	_check(pickup.fall != null, "CoinPickup.tscn must compose a PickupFallComponent.")
 	if pickup.fall != null:
 		_check(pickup.fall.body == pickup, "The fall component must move the pickup itself.")
-		_check(pickup.fall.floor_mask == 1, "Pickups must land on world collision (layer 1) only.")
+		_check(pickup.fall.floor_mask == 3, "Pickups must land on world collision and one-way platforms (layers 1 and 2) only.")
 		_check(pickup.fall.gravity > 0.0, "Pickups must have some gravity.")
 
 	pickup.free()
@@ -89,6 +91,23 @@ func _test_pickup_ignores_non_world_layers() -> void:
 	_check(
 		pickup.global_position.y > FLOOR_TOP,
 		"A pickup must fall through bodies that are not world collision."
+	)
+
+	await _free_node(world)
+
+
+func _test_pickup_lands_on_one_way_platform() -> void:
+	var world := _create_world()
+	var platform := _add_floor(world, ONE_WAY_LAYER)
+	platform.get_child(0).one_way_collision = true
+	var pickup := _spawn_pickup(world, Vector2(0.0, FLOOR_TOP - 100.0))
+
+	await _wait_until_resting(pickup)
+
+	_check(pickup.fall.is_resting(), "A pickup must land on a one-way platform.")
+	_check(
+		is_equal_approx(pickup.global_position.y, FLOOR_TOP - pickup.fall.rest_height),
+		"A pickup must rest on top of a one-way platform, not fall through it."
 	)
 
 	await _free_node(world)

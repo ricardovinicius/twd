@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dy2p6mgiwunse"]
 
-[ext_resource type="Script" path="res://dialogue/interaction/dialogue_interaction.gd" id="1_dialogue"]
-[ext_resource type="Script" path="res://components/interaction/interaction_target.gd" id="2_target"]
-[ext_resource type="Resource" path="res://entities/npcs/village_guide/conversations/introduction.tres" id="3_conversation"]
-[ext_resource type="Texture2D" path="res://entities/npcs/village_guide/assets/idle_32x32.png" id="4_idle"]
-[ext_resource type="Script" path="res://entities/npcs/movement/stationary_npc_body.gd" id="5_body"]
-[ext_resource type="Script" path="res://components/movement/gravity_component.gd" id="6_gravity"]
+[ext_resource type="Script" uid="uid://b0x3o0lkytotf" path="res://dialogue/interaction/dialogue_interaction.gd" id="1_dialogue"]
+[ext_resource type="Script" uid="uid://cyo6nfy2ukn" path="res://components/interaction/interaction_target.gd" id="2_target"]
+[ext_resource type="Resource" uid="uid://dmgtdw0b0ykn1" path="res://entities/npcs/village_guide/conversations/introduction.tres" id="3_conversation"]
+[ext_resource type="Texture2D" uid="uid://c4wng7a02opjy" path="res://entities/npcs/village_guide/assets/idle_32x32.png" id="4_idle"]
+[ext_resource type="Script" uid="uid://cmpott1s21415" path="res://entities/npcs/movement/stationary_npc_body.gd" id="5_body"]
+[ext_resource type="Script" uid="uid://2htj0e4va8nl" path="res://components/movement/gravity_component.gd" id="6_gravity"]
 
 [sub_resource type="AtlasTexture" id="Idle_0"]
 atlas = ExtResource("4_idle")
@@ -87,7 +87,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Idle_10")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }]
@@ -96,41 +96,43 @@ animations = [{
 size = Vector2(22, 24.333334)
 
 [sub_resource type="CircleShape2D" id="TalkingRange"]
-radius = 63.333333
+radius = 63.333332
 
-[node name="VillageGuide" type="CharacterBody2D"]
+[node name="VillageGuide" type="CharacterBody2D" unique_id=2111724167]
 scale = Vector2(3, 3)
-collision_layer = 4
-collision_mask = 7
+collision_layer = 0
+collision_mask = 3
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=209133820]
 texture_filter = 1
 sprite_frames = SubResource("GuideFrames")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=578281112]
+light_mask = 3
+visibility_layer = 0
 position = Vector2(0, 3.833333)
 shape = SubResource("BodyShape")
 
-[node name="Gravity" type="Node" parent="."]
+[node name="Gravity" type="Node" parent="." unique_id=1731209115]
 script = ExtResource("6_gravity")
 
-[node name="StationaryNpcBody" type="Node" parent="." node_paths=PackedStringArray("body", "gravity")]
+[node name="StationaryNpcBody" type="Node" parent="." unique_id=442618616 node_paths=PackedStringArray("body", "gravity")]
 script = ExtResource("5_body")
 body = NodePath("..")
 gravity = NodePath("../Gravity")
 
-[node name="InteractionTarget" type="Area2D" parent="."]
+[node name="InteractionTarget" type="Area2D" parent="." unique_id=1660650604]
 collision_layer = 0
 collision_mask = 4
 script = ExtResource("2_target")
 prompt = "Talk to Village Guide"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionTarget"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionTarget" unique_id=1207142274]
 shape = SubResource("TalkingRange")
 
-[node name="DialogueInteraction" type="Node" parent="." node_paths=PackedStringArray("target")]
+[node name="DialogueInteraction" type="Node" parent="." unique_id=1819443552 node_paths=PackedStringArray("target")]
 script = ExtResource("1_dialogue")
 conversation = ExtResource("3_conversation")
 target = NodePath("../InteractionTarget")

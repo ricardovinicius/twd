@@ -64,6 +64,8 @@ dialogue/                         Shared dialogue resources, active session, and
 components/                       Components with consumers across features
   interaction/                    NPC/checkpoint interaction contract
 levels/level_01/                  Level composition, camera, and level artwork
+map/                              Map overlay and the shared MapProjection (baked tile image, world/map conversion)
+debug/teleport/                   Debug-only menu (key 0) to place the player anywhere on the map
 ui/                               General menus (tabbed pause menu, options panel, shared theme) and the player HUD
 assets/pickups/                   Placeholder artwork shared by items and currency
 prototypes/                       Background rendering experiment and debug artwork

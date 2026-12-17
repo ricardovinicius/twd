@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://byp0dycr0lg5s" path="res://ui/pause_menu/PauseMenu.tscn" id="3_pause_menu"]
 [ext_resource type="Script" uid="uid://dj6eyinmd4aea" path="res://currency/ui/currency_display.gd" id="4_fos0i"]
 [ext_resource type="PackedScene" path="res://map/MapOverlay.tscn" id="5_map_overlay"]
+[ext_resource type="PackedScene" path="res://debug/teleport/DebugTeleportMenu.tscn" id="9_debug_teleport"]
 [ext_resource type="Script" uid="uid://ntfdi7u7s4ha" path="res://dialogue/dialogue_session.gd" id="6_dialogue"]
 [ext_resource type="PackedScene" path="res://dialogue/ui/DialoguePanel.tscn" id="7_dialogue_panel"]
 [ext_resource type="PackedScene" path="res://entities/player/respawn/ui/DeathScreen.tscn" id="8_death_screen"]
@@ -66,3 +67,13 @@ session = NodePath("../DialogueSession")
 interactor = NodePath("../LevelRoot/Player/PlayerInteractor")
 
 [node name="DeathScreen" parent="." unique_id=1846908779 instance=ExtResource("8_death_screen")]
+
+[node name="DebugLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 100
+
+[node name="DebugTeleportMenu" parent="DebugLayer" node_paths=PackedStringArray("player", "player_shape", "camera", "tile_layers") instance=ExtResource("9_debug_teleport")]
+player = NodePath("../../LevelRoot/Player")
+player_shape = NodePath("../../LevelRoot/Player/CollisionShape2D")
+camera = NodePath("../../LevelRoot/Player/Camera2D")
+tile_layers = [NodePath("../../LevelRoot/TileMapPrincipal1"), NodePath("../../LevelRoot/TileMapPrincipal2")]

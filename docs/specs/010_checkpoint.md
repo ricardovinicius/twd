@@ -51,6 +51,7 @@ This extraction preserves the original level's checkpoint location, collision ar
 # Acceptance Criteria
 
 1. `Level01` instances the reusable checkpoint at `(95, 3187)` with the original collision and presentation offsets.
+   `Level01` also places `Checkpoint2` at `(-5376, 2563)`, on the floor of the west room behind `Door5`. `Door5` opens with `Lever5`; both are level props at the root of the level, not children of `EnemyRespawner`, so resting or dying does not recreate them.
 2. Interaction opens one menu, pauses gameplay, and focuses Save.
 3. Back leaves the player's spawn destination unchanged.
 4. Save changes the spawn destination to the marker's global position.

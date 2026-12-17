@@ -236,23 +236,32 @@ func _test_elevator_landings_walkable() -> void:
 	await _walk(player, player.global_position, &"left", 20)
 	_check(_level_x(player) < 1872.0 and player.is_on_floor(), "The player must walk off at shaft A's top landing.")
 
-	# Shaft C: corridor crossing on the platform, then the bottom landing.
+	# Shaft C: the sealed corridor above it, then both landings.
 	var elevator_c = level.get_node("ElevatorC")
 	elevator_c.speed = 3000.0
 	level.get_node("EnemyRespawner/BasicMob5").queue_free()
 
 	await _walk(player, level.position + Vector2(2560, 1744), &"right", 80)
-	_check(_level_x(player) > 3024.0 and player.is_on_floor(), "The player must walk across shaft C on the platform.")
+	_check(_level_x(player) > 3024.0 and player.is_on_floor(), "The player must walk across the corridor over shaft C.")
 
-	elevator_c.start_at_top = false
-	elevator_c._ready()
 	await _walk(player, level.position + Vector2(2540, 2704), &"right", 48)
-	_check(_level_x(player) > 2670.0 and player.is_on_floor(), "The player must walk into shaft C from its bottom landing.")
+	_check(_level_x(player) > 2670.0 and player.is_on_floor(), "The player must walk into shaft C from its top landing.")
 
 	await _walk(player, level.position + Vector2(2760, 2686), &"left", 50)
-	_check(_level_x(player) < 2640.0, "The player must walk out of shaft C onto its bottom landing.")
+	_check(_level_x(player) < 2640.0, "The player must walk out of shaft C onto its top landing.")
 
 	await _place(player, level.position + Vector2(2560, 2704))
+	await _cast_push(player, Vector2.RIGHT)
+	await _wait_trip(elevator_c)
+	_check(not elevator_c.is_at_top(), "The top lever must send elevator C down.")
+
+	await _walk(player, level.position + Vector2(2600, 6190), &"right", 48)
+	_check(_level_x(player) > 2670.0 and player.is_on_floor(), "The player must walk into shaft C from its bottom landing.")
+
+	await _walk(player, level.position + Vector2(2760, 6170), &"left", 30)
+	_check(_level_x(player) < 2640.0, "The player must walk out of shaft C onto its bottom landing.")
+
+	await _place(player, level.position + Vector2(2570, 6190))
 	await _cast_push(player, Vector2.RIGHT)
 	await _wait_trip(elevator_c)
 	_check(elevator_c.is_at_top(), "The bottom lever must send elevator C up.")
