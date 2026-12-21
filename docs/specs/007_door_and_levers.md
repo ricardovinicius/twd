@@ -15,7 +15,8 @@ This feature must use composition and the existing action-reaction pipeline. Pus
 - An `ActionData` with `type = &"push"` applies an impulse to the lever handle; it does not change switch state directly.
 - The impulse uses the action's direction and strength, so a Push cast is not guaranteed to activate the lever.
 - Push is radial (see `002_action_spells.md`). Ordinary levers ignore pushes whose direction points behind the caster (`ActionData.facing`), so pushing an enemy away cannot flip a lever at your back.
-- The player may contact the handle physically, but the player's configured rigid-body push weight is too low to cross either lever threshold.
+- By default (`blocks_movement = false`) characters walk in front of the lever, as they do with NPCs: the handle and base have no collision layer and the lever is drawn behind them. Pushes still reach it through its `ActionReceiver`.
+- A lever with `blocks_movement = true` is a solid physical obstacle. The player may then contact the handle physically, but the player's configured rigid-body push weight is too low to cross either lever threshold.
 - Other eligible physics bodies can move the handle through collision when they transfer enough momentum.
 - A body activates or deactivates the lever only if it moves the handle far enough to cross the corresponding angular threshold.
 - Physical resistance, damping, mass, source momentum, and the distance to the threshold determine whether an applied impulse or collision is strong enough.

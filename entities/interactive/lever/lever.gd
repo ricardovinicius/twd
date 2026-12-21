@@ -13,8 +13,9 @@ extends Node2D
 @export var toggle_on_any_push := false
 @export var impulse_reaction: LeverImpulseReaction
 ## When false, characters walk through the lever (it becomes a background
-## switch). Pushes still reach it through its ActionReceiver.
-@export var blocks_movement := true
+## switch, like an NPC). Pushes still reach it through its ActionReceiver.
+## Enable it only for a lever that must be a solid physical obstacle.
+@export var blocks_movement := false
 @export var base: StaticBody2D
 
 

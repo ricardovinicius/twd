@@ -17,7 +17,7 @@ Three vertical shafts in Level 01 are elevators. Each has a platform that travel
 
 - `toggle_on_any_push`: each push flips the lever to its other state, whatever direction it comes from (also vertical pushes). The player can therefore use the same lever from the landing and from the platform.
 - `blocks_movement = false`: characters walk through the lever; it is drawn behind them. Pushes still reach it.
-- Both options default to the original behavior, so door levers are unchanged.
+- `toggle_on_any_push` defaults to false, so door levers keep their direction rule. `blocks_movement` defaults to false for every lever (see `007_door_and_levers.md`).
 
 ## Placement (Level 01)
 

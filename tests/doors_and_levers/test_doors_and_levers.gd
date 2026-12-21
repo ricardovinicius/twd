@@ -224,6 +224,7 @@ func _test_lever_push_reaction() -> void:
 
 func _test_rigid_body_collision_activates_lever() -> void:
 	var lever := lever_scene.instantiate() as Lever
+	lever.blocks_movement = true
 	lever.position = Vector2(-300, 300)
 	root.add_child(lever)
 	await physics_frame
@@ -260,6 +261,7 @@ func _test_rigid_body_collision_activates_lever() -> void:
 
 func _test_character_collision_does_not_activate_lever() -> void:
 	var lever := lever_scene.instantiate() as Lever
+	lever.blocks_movement = true
 	lever.position = Vector2(-300, 600)
 	root.add_child(lever)
 	await physics_frame
