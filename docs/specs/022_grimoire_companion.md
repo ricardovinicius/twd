@@ -31,10 +31,10 @@ A grimoire (spellbook) floats beside the player as a companion. It follows her w
 `entities/companions/grimoire/Grimoire.tscn`:
 
 ```text
-Grimoire (Node2D)
+Grimoire (Node2D, grimoire.gd)    target set by the level
 ├── Sprite (Node2D, scale 3)          placeholder art, 28×28 px inside a 32×32 box
 │   ├── Spine, Cover, Pages, Strap, Emblem, EmblemEye (Polygon2D)
-├── CompanionFollow (CompanionFollowComponent)   body -> .., target set by the level
+├── CompanionFollow (CompanionFollowComponent)   body -> .., target handed over by Grimoire
 └── HoverBob (HoverBobComponent)                 visual -> ../Sprite
 ```
 
@@ -43,7 +43,7 @@ Level 01 (`levels/level_01/Level01.tscn`):
 ```text
 Level01
 ├── ... ElevatorC
-├── Grimoire                     instance, CompanionFollow.target -> ../../Player
+├── Grimoire                     instance, target -> ../Player
 └── Player
 ```
 
@@ -51,10 +51,18 @@ Level01
 | --- | --- |
 | `CompanionFollowComponent` | Follow destination, side switching, smoothing, speed cap, snapping, and missing-target safety. Moves its `body`; independent of the player script. |
 | `HoverBobComponent` | Presentation-only bob and sway of a visual node. |
-| `Grimoire.tscn` | Composes the placeholder art and both components; no root script. |
+| `Grimoire` (`grimoire.gd`) | Exposes `target` on the scene root and hands it to `CompanionFollow` on entering the tree. The level wires the root because the editor drops overrides on non-editable child nodes when it saves the level. |
+| `Grimoire.tscn` | Composes the placeholder art, the root script and both components. |
 | Level 01 | Places the grimoire and wires its target explicitly. |
 
 # Public Contracts
+
+```gdscript
+class_name Grimoire
+extends Node2D
+
+@export var target: Node2D
+```
 
 ```gdscript
 class_name CompanionFollowComponent
@@ -95,7 +103,7 @@ Replacing the art: delete the `Polygon2D` children of `Sprite` and add a `Sprite
 # Implementation Plan
 
 1. Create `entities/companions/grimoire/` with both components and `Grimoire.tscn`.
-2. Instance it in Level 01 before `Player` and wire `CompanionFollow.target`.
+2. Instance it in Level 01 before `Player` and wire its `target`.
 3. Add the `grimoire` test suite.
 4. Manually check the follow feel, side switching, drawing order, and the look at 3× scale in game.
 

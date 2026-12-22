@@ -69,6 +69,7 @@ func _test_starts_beside_target() -> void:
 	var follow: CompanionFollowComponent = fixture.follow
 	await process_frame
 
+	_check(follow.target == fixture.target, "The grimoire must hand its target to the follow component.")
 	_check(
 		grimoire.global_position.is_equal_approx(follow.get_destination()),
 		"The grimoire must start at its spot beside the target."
@@ -211,8 +212,10 @@ func _test_level_composition() -> void:
 
 	_check(grimoire != null, "Level 01 must compose the Grimoire.")
 	if grimoire != null:
-		var follow := grimoire.get_node("CompanionFollow") as CompanionFollowComponent
-		_check(follow.target == player, "The level's Grimoire must follow the level's Player.")
+		_check(
+			player != null and grimoire.get(&"target") == player,
+			"The level's Grimoire must follow the level's Player."
+		)
 		_check(
 			grimoire.get_index() < player.get_index(),
 			"The Grimoire must come before the Player so it is drawn behind her."
@@ -229,7 +232,7 @@ func _create_fixture(target_position: Vector2) -> Dictionary:
 
 	target.position = target_position
 	world.add_child(target)
-	follow.target = target
+	grimoire.set(&"target", target)
 	world.add_child(grimoire)
 	root.add_child(world)
 

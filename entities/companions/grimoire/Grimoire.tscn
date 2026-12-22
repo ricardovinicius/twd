@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" path="res://entities/companions/grimoire/companion_follow_component.gd" id="1_follow"]
 [ext_resource type="Script" path="res://entities/companions/grimoire/hover_bob_component.gd" id="2_hover"]
+[ext_resource type="Script" path="res://entities/companions/grimoire/grimoire.gd" id="3_grimoire"]
 
 [node name="Grimoire" type="Node2D"]
+script = ExtResource("3_grimoire")
 
 [node name="Sprite" type="Node2D" parent="."]
 texture_filter = 1

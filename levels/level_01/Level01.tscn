@@ -742,8 +742,9 @@ switches = [NodePath("../ElevatorCLeverTop/SwitchComponent"), NodePath("../Eleva
 [node name="VillageGuide" parent="." unique_id=316176037 instance=ExtResource("20_guide")]
 position = Vector2(1002, 3846)
 
-[node name="Grimoire" parent="." unique_id=1064439579 instance=ExtResource("23_grimoire")]
+[node name="Grimoire" parent="." unique_id=1064439579 node_paths=PackedStringArray("target") instance=ExtResource("23_grimoire")]
 position = Vector2(126, 493)
+target = NodePath("../Player")
 
 [node name="Player" parent="." unique_id=599257793 node_paths=PackedStringArray("camera") instance=ExtResource("3_dm0pi")]
 position = Vector2(195, -1256)
